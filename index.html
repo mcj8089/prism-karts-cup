@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Prism Karts: Knockout Cup | pipygames.com</title>
+<meta name="description" content="Blast your way through a 16-driver knockout cup. Drift, boost and fire rockets across 54 prism arenas. Play free on pipygames.com.">
+<meta name="author" content="pipygames.com">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#2a1650">
+<link rel="icon" type="image/png" href="assets/images/favicon.png">
+<link rel="image_src" href="post.jpg">
+
+<!-- ===== Open Graph / Facebook ===== -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pipygames.com">
+<meta property="og:title" content="Prism Karts: Knockout Cup">
+<meta property="og:description" content="16 drivers. 3 rounds. Rockets, bombs and drift-boosts. Most blasts takes the cup!">
+<meta property="og:url" content="https://pipygames.com/game/prism-karts-cup">
+<meta property="og:image" content="https://pipygames.com/game/prism-karts-cup/post.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="534">
+<meta property="og:image:alt" content="Prism Karts: Knockout Cup key art">
+<meta property="og:locale" content="en_US">
+<!-- ===== Twitter / X Card ===== -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prism Karts: Knockout Cup">
+<meta name="twitter:description" content="16 drivers. 3 rounds. Rockets, bombs and drift-boosts. Most blasts takes the cup!">
+<meta name="twitter:image" content="https://pipygames.com/game/prism-karts-cup/post.jpg">
+<meta name="twitter:image:alt" content="Prism Karts: Knockout Cup key art">
+
+<link rel="stylesheet" href="styles.css">
+<script src="config/domains.config.js"></script>
+<script src="config/game.config.js"></script>
+<script src="config/levels.js"></script>
+<script src="config/locales.js"></script>
+<script src="config/ads.config.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas"></canvas>
+  <div id="scene-vignette"></div>
+
+  <!-- ============ 开屏加载（动画，不是静态进度条） ============ -->
+  <div id="splash" class="screen active">
+    <div class="splash-bg"></div>
+    <div class="splash-prism">
+      <div class="prism-ring r1"></div><div class="prism-ring r2"></div><div class="prism-ring r3"></div>
+      <div class="prism-core"></div>
+      <div class="prism-spark s1"></div><div class="prism-spark s2"></div>
+      <div class="prism-spark s3"></div><div class="prism-spark s4"></div>
+    </div>
+    <div class="splash-brand">
+      <div class="splash-logo-gem"></div>
+      <div class="splash-domain">pipygames.com</div>
+      <div class="splash-tag" data-i18n="splash_tagline">Pipygames presents</div>
+      <div class="splash-title">PRISM KARTS</div>
+      <div class="splash-sub">KNOCKOUT CUP</div>
+      <div class="splash-loader"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="splash-hint" data-i18n="splash_hint">Revving up the prism engines…</div>
+    </div>
+  </div>
+
+  <!-- ============ 主菜单 ============ -->
+  <section id="menu" class="screen">
+    <div class="menu-bg"></div>
+    <div class="menu-shine"></div>
+    <div class="menu-head">
+      <div class="brand-chip"><span class="brand-gem"></span><span>pipygames.com</span></div>
+      <div class="profile-chip">
+        <div class="lv-badge"><span data-i18n="level">LV</span> <b id="menu-level">1</b></div>
+        <div class="xp-track"><div id="menu-xp-fill"></div></div>
+        <div class="coin-badge"><span class="coin-ico"></span><b id="menu-coins">100</b></div>
+      </div>
+    </div>
+    <div class="menu-title-wrap">
+      <div class="menu-kicker" data-i18n="cup">KNOCKOUT CUP</div>
+      <h1 class="menu-title">PRISM <em>KARTS</em></h1>
+      <div class="menu-ribbon"><span data-i18n="cup">KNOCKOUT CUP</span></div>
+      <p class="menu-desc" data-i18n="cupDesc">Score the most blasts! Top 8 of 16 advance, then top 4 reach the final.</p>
+    </div>
+    <div class="menu-actions">
+      <button id="btn-play" class="btn btn-primary big"><span class="btn-glow"></span><span class="btn-label" data-i18n="play">PLAY</span><span class="btn-arrow">▶</span></button>
+      <div class="menu-sub-actions">
+        <button id="btn-stages" class="btn btn-ghost"><span class="mini-ico ico-flag"></span><span data-i18n="stages">STAGES</span></button>
+        <button id="btn-characters" class="btn btn-ghost"><span class="mini-ico ico-helm"></span><span data-i18n="characters">CHARACTERS</span></button>
+        <button id="btn-garage" class="btn btn-ghost"><span class="mini-ico ico-paint"></span><span data-i18n="garage">GARAGE</span></button>
+        <button id="btn-howto" class="btn btn-ghost"><span class="mini-ico ico-book"></span><span data-i18n="howto">HOW TO PLAY</span></button>
+        <button id="btn-share" class="btn btn-ghost"><span class="mini-ico ico-share"></span><span data-i18n="share">SHARE</span></button>
+      </div>
+      <div class="menu-options">
+        <div class="opt-row"><label data-i18n="firstStage">FIRST STAGE</label><button id="opt-stage" class="pill">1 · Verdant Vale</button></div>
+        <div class="opt-row"><label data-i18n="botSkill">BOT SKILL</label><button id="opt-skill" class="pill">EASY</button></div>
+        <div class="opt-row"><label data-i18n="sound">SOUND</label><button id="opt-sound" class="pill" data-i18n="soundOn">Sound: ON</button></div>
+      </div>
+    </div>
+    <div class="menu-foot">
+      <span id="menu-cups">0 × CHAMPION</span>
+      <button id="btn-reset" class="link-btn" data-i18n="resetSave">Reset progress</button>
+    </div>
+  </section>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-round">
+        <div class="hud-round-chip"><span id="hud-round-short">R1</span></div>
+        <div class="hud-round-label" id="hud-round-label">ROUND 1 · TOP 8 ADVANCE</div>
+        <div class="hud-stage" id="hud-stage">Verdant Vale · Tailwind</div>
+      </div>
+      <div class="hud-timer"><div class="timer-frame"><span id="hud-time">2:00</span></div></div>
+      <div class="hud-board">
+        <div class="board-head"><span data-i18n="standings">STANDINGS</span><span data-i18n="kills">KILLS</span></div>
+        <div id="hud-board-list"></div>
+        <div class="board-cut" id="hud-cut">— CUT · TOP 8 —</div>
+      </div>
+    </div>
+    <div class="hud-left">
+      <div class="stat-plate">
+        <div class="stat-kills"><span class="sk-ico"></span><b id="hud-kills">0</b><small data-i18n="kills">KILLS</small></div>
+        <div class="stat-rank"><small data-i18n="qualifying">QUALIFYING</small><b id="hud-rank">1<span>/16</span></b></div>
+      </div>
+      <div class="health-plate">
+        <div class="health-label"><span class="heart-ico"></span><span id="hud-hp-text">100</span></div>
+        <div class="health-track"><div id="hud-hp-fill"></div></div>
+        <div class="shield-track"><div id="hud-shield-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="weapon-slot" id="hud-weapon-slot">
+        <div class="weapon-frame"><img id="hud-weapon-img" alt=""><span id="hud-weapon-name" data-i18n="weaponNone">NO WEAPON</span></div>
+        <button id="btn-fire" class="fire-btn"><span>SPACE</span></button>
+      </div>
+      <div class="speed-plate"><div class="speed-num" id="hud-speed">0</div><div class="speed-unit" data-i18n="speed">KM/H</div></div>
+      <div class="radar-frame"><canvas id="hud-radar" width="180" height="180"></canvas><div class="radar-glass"></div></div>
+    </div>
+    <div class="hud-bottom">
+      <div class="hud-tip" data-i18n="grabBoxes">Grab ? boxes for weapons. Most blasts win!</div>
+      <button id="btn-pause" class="hud-icon-btn">Ⅱ</button>
+      <button id="btn-horn" class="hud-icon-btn" data-i18n="honk" title="Horn">♫</button>
+    </div>
+    <div id="hud-flash"></div>
+    <div id="countdown" class="countdown hidden"></div>
+    <div id="event-toast" class="event-toast"></div>
+  </div>
+
+  <!-- ============ 触控 ============ -->
+  <div id="touch" class="touch hidden">
+    <div class="touch-left">
+      <button class="tbtn t-left" data-k="left">◀</button>
+      <button class="tbtn t-right" data-k="right">▶</button>
+    </div>
+    <div class="touch-mid"><button class="tbtn t-drift" data-k="drift">DRIFT</button><button class="tbtn t-brake" data-k="brake">BRAKE</button></div>
+    <div class="touch-right"><button class="tbtn t-fire" data-k="fire">FIRE</button><button class="tbtn t-gas" data-k="throttle">GO</button></div>
+  </div>
+
+  <!-- ============ 新手引导（非阻断式动画） ============ -->
+  <div id="tutorial" class="tutorial hidden">
+    <div class="tut-gem"></div>
+    <div class="tut-body">
+      <div class="tut-title"><span data-i18n="tutTitle">TUTORIAL</span><span id="tut-progress">1/3</span></div>
+      <div class="tut-text" id="tut-text">Press W to drive. Use A / D to steer.</div>
+      <div class="tut-keys" id="tut-keys"></div>
+    </div>
+    <button id="tut-skip" class="btn btn-tiny" data-i18n="tutSkip">SKIP</button>
+  </div>
+  <button id="guide-btn" class="guide-btn hidden" title="Guide">?</button>
+
+  <!-- ============ 弹窗层 ============ -->
+  <div id="modal-layer" class="modal-layer hidden">
+    <div class="modal-dimmer"></div>
+
+    <div id="panel-stages" class="panel hidden">
+      <div class="panel-head"><h2 data-i18n="stageSelect">CHOOSE A STAGE</h2><button class="panel-x" data-close="1">✕</button></div>
+      <div class="stage-grid-wrap"><div id="stage-grid" class="stage-grid"></div></div>
+      <div class="panel-foot"><button class="btn btn-ghost" id="stage-random"><span data-i18n="random">RANDOM</span></button><button class="btn btn-primary" data-close="1"><span data-i18n="close">CLOSE</span></button></div>
+    </div>
+
+    <div id="panel-characters" class="panel hidden">
+      <div class="panel-head"><h2 data-i18n="selectDriver">CHOOSE YOUR DRIVER</h2><button class="panel-x" data-close="1">✕</button></div>
+      <div id="pilot-grid" class="pilot-grid"></div>
+      <div class="panel-foot"><button class="btn btn-primary" data-close="1"><span data-i18n="back">BACK</span></button></div>
+    </div>
+
+    <div id="panel-garage" class="panel hidden">
+      <div class="panel-head"><h2 data-i18n="selectPaint">CHOOSE YOUR PAINT</h2><button class="panel-x" data-close="1">✕</button></div>
+      <div id="paint-grid" class="paint-grid"></div>
+      <div class="panel-foot"><button class="btn btn-primary" data-close="1"><span data-i18n="back">BACK</span></button></div>
+    </div>
+
+    <div id="panel-howto" class="panel hidden">
+      <div class="panel-head"><h2 data-i18n="howto">HOW TO PLAY</h2><button class="panel-x" data-close="1">✕</button></div>
+      <div class="howto-list">
+        <div class="howto-row"><span class="howto-ico ico-wheel"></span><p data-i18n="howto1">W / ↑ accelerate · S / ↓ brake &amp; reverse · A D / ← → steer.</p></div>
+        <div class="howto-row"><span class="howto-ico ico-drift"></span><p data-i18n="howto2">Hold SHIFT while cornering to drift. Release for a charged mini-turbo.</p></div>
+        <div class="howto-row"><span class="howto-ico ico-rocket"></span><p data-i18n="howto3">SPACE or E fires your weapon · H honks the horn · ESC pauses.</p></div>
+        <div class="howto-row"><span class="howto-ico ico-crate"></span><p data-i18n="howto4">Drive through glowing ? boxes to collect rockets, bombs, shields and turbo.</p></div>
+        <div class="howto-row"><span class="howto-ico ico-trophy"></span><p data-i18n="howto5">Blast rivals to score kills. Top 8 advance, then top 4, then the cup.</p></div>
+        <div class="howto-row"><span class="howto-ico ico-touch"></span><p data-i18n="howto6">Touch controls appear automatically on phones and tablets.</p></div>
+      </div>
+      <div class="panel-foot"><button class="btn btn-primary" data-close="1"><span data-i18n="ok">OK</span></button></div>
+    </div>
+
+    <div id="panel-share" class="panel share-panel hidden">
+      <div class="panel-head"><h2 data-i18n="shareTitle">SHARE &amp; CHALLENGE</h2><button class="panel-x" data-close="1">✕</button></div>
+      <div class="share-preview"><canvas id="share-canvas" width="1200" height="630"></canvas><div class="share-preview-tag" data-i18n="shareCardSize">SHARE CARD · 1200×630</div></div>
+      <div class="share-nick-row">
+        <input id="share-nick" type="text" maxlength="24" data-i18n-ph="shareNick" placeholder="Your nickname">
+        <button id="share-make" class="btn btn-primary"><span data-i18n="shareGo">MAKE A CARD</span></button>
+      </div>
+      <div class="share-split" id="share-split">@racer invites you to play Prism Karts: Knockout Cup!</div>
+      <div class="share-grid" id="share-grid"></div>
+      <button id="share-more" class="share-more" data-i18n="shareExpand">MORE PLATFORMS</button>
+      <div class="panel-foot"><button class="btn btn-ghost" data-close="1"><span data-i18n="close">CLOSE</span></button></div>
+    </div>
+
+    <div id="panel-pause" class="panel small-panel hidden">
+      <div class="panel-head"><h2 data-i18n="paused">PAUSED</h2></div>
+      <div class="pause-buttons">
+        <button id="pause-resume" class="btn btn-primary"><span data-i18n="resume">RESUME</span></button>
+        <button id="pause-restart" class="btn btn-ghost"><span data-i18n="restart">RESTART ROUND</span></button>
+        <button id="pause-quit" class="btn btn-ghost"><span data-i18n="quit">MAIN MENU</span></button>
+      </div>
+    </div>
+
+    <div id="panel-result" class="panel result-panel hidden">
+      <div class="result-crown"></div>
+      <h2 id="result-title">ROUND COMPLETE</h2>
+      <div id="result-sub" class="result-sub"></div>
+      <div class="result-kills" id="result-kills"><span data-i18n="yourKills">Your blasts: {n}</span></div>
+      <div id="result-board" class="result-board"></div>
+      <div class="result-rewards">
+        <div class="reward-chip"><span class="rw-star"></span><b id="result-xp">+0 XP</b></div>
+        <div class="reward-chip"><span class="rw-coin"></span><b id="result-coins">+0 COINS</b></div>
+      </div>
+      <div id="result-badges" class="result-badges"></div>
+      <div class="panel-foot">
+        <button id="result-main" class="btn btn-ghost"><span data-i18n="mainMenu">MAIN MENU</span></button>
+        <button id="result-next" class="btn btn-primary"><span data-i18n="nextRound">NEXT ROUND</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="rotate" class="rotate hidden"><div class="rotate-ico"></div><div data-i18n="rotate">Please rotate your device to landscape</div></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
